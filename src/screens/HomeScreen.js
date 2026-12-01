@@ -29,7 +29,7 @@ export default function HomeScreen({ navigation }) {
   const { weather, source, error, loading, units, refresh } = useWeather();
   const [stats, setStats] = useState({ total: 0, clean: 0, laundry: 0 });
 
-  // Every time Home is shown: reload closet counts and (if the data is old) the weather
+  //every time Home is shown: reload closet counts and the weather
   useFocusEffect(
     useCallback(() => {
       (async () => setStats(await getStats()))();

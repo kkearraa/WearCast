@@ -7,16 +7,16 @@ import { getCoordinates } from '../services/location';
 import { fetchWeather } from '../services/weather';
 import { hasBuiltInService } from '../config';
 
-const STALE_MS = 10 * 60 * 1000; // weather younger than 10 minutes isn't re-downloaded
-const RETRY_MS = 60 * 1000; // after a failure, try again after 1 minute
+const STALE_MS = 10 * 60 * 1000; //weather younger than 10 minutes isn't re-downloaded
+const RETRY_MS = 60 * 1000; //after a failure, try again after 1 minute
 
-// Shares the weather with every screen, so Home and Outfit use the same data.
+//shares the weather with every screen, so Home and Outfit use the same data
 const WeatherContext = createContext(null);
 
 export function WeatherProvider({ children }) {
   const [weather, setWeather] = useState(null);
-  const [source, setSource] = useState(null); // 'live' | 'cache'
-  const [error, setError] = useState(null); // error code, see utils/weatherMessages.js
+  const [source, setSource] = useState(null); //'live' | 'cache'
+  const [error, setError] = useState(null); //error code
   const [loading, setLoading] = useState(false);
   const [units, setUnits] = useState('metric');
 
@@ -24,7 +24,7 @@ export function WeatherProvider({ children }) {
   const lastLoad = useRef(0);
   const started = useRef(false);
 
-  // remember the chosen units
+  //remember the chosen units
   useEffect(() => {
     getSettings()
       .then((s) => setUnits(s.units))
@@ -44,7 +44,7 @@ export function WeatherProvider({ children }) {
       const settings = await getSettings();
       setUnits(settings.units);
 
-      // On any problem: show the last saved weather (if we have it) plus the reason.
+      //on any problem: show the last saved weather (if we have it) plus the reason
       const fallback = async (code) => {
         const cached = settings.cacheWeather ? await loadWeatherCache() : null;
         setWeather(cached);
@@ -54,7 +54,7 @@ export function WeatherProvider({ children }) {
 
       if (!settings.useGps) return await fallback('GPS_OFF');
 
-      // The user's own key wins; without one, the WearCast server is used (if configured).
+      //the user's own key wins
       const apiKey = await getWeatherApiKey();
       if (!apiKey && !hasBuiltInService()) return await fallback('NO_KEY');
 
@@ -85,7 +85,7 @@ export function WeatherProvider({ children }) {
     }
   }, []);
 
-  // When the app comes back to the foreground, refresh if the data is old.
+  //when the app comes back to the foreground, refresh if the data is old
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active' && started.current) refresh(false);

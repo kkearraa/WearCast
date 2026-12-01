@@ -1,13 +1,11 @@
-
-// Weather is always stored in metric (°C, km/h). These helpers convert for display,
-// so switching units in Settings changes the screen instantly without a new request.
+//weather is always stored in metric (°C, km/h). These helpers convert for display,
+//so switching units in Settings changes the screen instantly without a new request.
 export const tempValue = (celsius, units) =>
   Math.round(units === 'imperial' ? (celsius * 9) / 5 + 32 : celsius);
 
 export const windText = (kmh, units) =>
   units === 'imperial' ? `${Math.round(kmh * 0.621371)} mph` : `${Math.round(kmh)} km/h`;
 
-// Icon color: sunny icons are yellow, everything else is a cool blue.
 export const iconColor = (name, onLight = false) => {
   const sunny = name === 'sunny' || name === 'partly-sunny';
   if (onLight) return sunny ? '#F59E0B' : '#6C77FF';

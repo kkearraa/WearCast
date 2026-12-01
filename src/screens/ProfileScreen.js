@@ -9,12 +9,9 @@ import { getStats } from '../utils/storage';
 import { radius } from '../theme';
 import { useStyles } from '../context/ThemeContext';
 
-// TODO before publishing: fill in your support e-mail and privacy policy link.
-// While a value is empty, its menu row is hidden, so users never tap a dead link.
-// Both stores require a working privacy policy link; the same URL goes in the store listings.
-const APP_VERSION = '1.0.0'; // keep in sync with "version" in app.json
-const SUPPORT_EMAIL = ''; // e.g. 'hello@wearcast.app'
-const PRIVACY_URL = ''; // e.g. 'https://yourname.github.io/wearcast/privacy'
+const APP_VERSION = '1.0.0';
+const SUPPORT_EMAIL = ''; //would add if I were to publish
+const PRIVACY_URL = ''; //same here
 
 export default function ProfileScreen({ navigation }) {
   const { styles } = useStyles(makeStyles);
@@ -44,7 +41,7 @@ export default function ProfileScreen({ navigation }) {
       `Version ${APP_VERSION}\n\nOutfit ideas from your own closet, based on today's weather. Your closet and photos are stored on this device. When you ask for an outfit, item names and the weather are sent to the AI provider you chose.`
     );
 
-  // Two confirmations, because this cannot be undone.
+  //two confirmations, because this cannot be undone
   const handleDeleteAccount = () =>
     Alert.alert(
       'Delete account?',

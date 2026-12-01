@@ -1,7 +1,3 @@
-// A quick outfit picked on the phone, with no AI and no internet.
-// Used when the AI is slow or unavailable, so the user always gets an outfit.
-// Pure function: easy to test, never fails as long as there is at least one clean item.
-
 const ORDER = ['Outerwear', 'Tops', 'Bottoms', 'Shoes'];
 
 const SEASON_BY_MONTH = [
@@ -9,7 +5,6 @@ const SEASON_BY_MONTH = [
   'Summer', 'Summer', 'Autumn', 'Autumn', 'Autumn', 'Winter',
 ];
 
-// Rough "how warm should the clothes be" from the feels-like temperature.
 function warmthNeed(feelsLike) {
   if (feelsLike <= 5) return 'cold';
   if (feelsLike <= 14) return 'cool';
@@ -39,14 +34,14 @@ export function pickLocalOutfit({ weather, occasion, items, previousItemIds = []
   const wantOuterwear = need === 'cold' || need === 'cool' || rainy || windy;
 
   const score = (item) => {
-    let s = random() * 2; // a little variety between tries
+    let s = random() * 2; 
     const formality = item.formality || 'Casual';
     if (formality === occasion) s += 6;
     else if (occasion === 'Formal' && formality === 'Gym') s -= 6;
     else if (occasion === 'Gym' && formality === 'Formal') s -= 6;
 
     const seasons = item.seasons && item.seasons.length ? item.seasons : null;
-    if (!seasons) s += 1; // "any season"
+    if (!seasons) s += 1; 
     else {
       if (seasons.some((x) => SEASONS_FOR_NEED[need].includes(x))) s += 3;
       if (seasons.includes(month)) s += 1;
@@ -58,7 +53,7 @@ export function pickLocalOutfit({ weather, occasion, items, previousItemIds = []
     if (need === 'hot' && has(item, WARM_WORDS)) s -= 4;
     if (need === 'hot' && has(item, LIGHT_WORDS)) s += 2;
 
-    if (previousItemIds.includes(item.id)) s -= 4; // prefer something different on "try again"
+    if (previousItemIds.includes(item.id)) s -= 4; 
     return s;
   };
 
@@ -91,7 +86,6 @@ function reasonFor(category, { need, rainy, windy, occasion }) {
   return '';
 }
 
-// No temperature numbers here, so the text is right in both °C and °F.
 function tipFor({ c, need, rainy, windy }) {
   let tip = {
     cold: 'It feels cold out, so this outfit keeps you warm.',

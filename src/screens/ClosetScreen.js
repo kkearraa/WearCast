@@ -17,7 +17,7 @@ export default function ClosetScreen({ navigation }) {
   const [filter, setFilter] = useState('All');
   const [query, setQuery] = useState('');
 
-  // Reload storage whenever the screen comes into focus (same as your old HomeScreen)
+  //reload storage whenever the screen comes into focus
   useFocusEffect(
     useCallback(() => {
       (async () => setClothes(await getClothes()))();
@@ -31,7 +31,6 @@ export default function ClosetScreen({ navigation }) {
     return matchesFilter && matchesQuery;
   });
 
-  // pad odd lists so the last tile doesn't stretch across the whole row
   const data = visible.length % 2 === 1 ? [...visible, { id: '__spacer', spacer: true }] : visible;
 
   return (

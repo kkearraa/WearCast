@@ -10,14 +10,14 @@ import {
 } from '../db/users';
 import { saveSession, loadSession, clearSession } from '../utils/sessionStore';
 
-// Gives every screen access to "who is logged in" and the auth actions.
+//gives every screen access to "who is logged in" and the auth actions.
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true); // true while we check for a saved session
+  const [loading, setLoading] = useState(true); 
 
-  // On app start: restore the previous login, if there was one.
+  //on app start: restore the previous login, if there was one.
   useEffect(() => {
     (async () => {
       try {
@@ -54,7 +54,7 @@ export function AuthProvider({ children }) {
     return startSession(u);
   };
 
-  // Guest = the built-in guest closet. Not remembered between launches.
+  //Guest = the built-in guest closet, not remembered between launches
   const continueAsGuest = async () => {
     const guest = await getUserById(GUEST_ID);
     setCurrentUserId(GUEST_ID);
@@ -77,7 +77,7 @@ export function AuthProvider({ children }) {
   const changePassword = (currentPassword, newPassword) =>
     changeUserPassword(user.id, currentPassword, newPassword);
 
-  // Permanently deletes the signed-in account and its data, then signs out.
+  //permanently deletes the signed-in account and its data, then signs out
   const deleteAccount = async () => {
     if (!user || user.isGuest) return;
     await deleteUser(user.id);

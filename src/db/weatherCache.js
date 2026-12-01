@@ -1,7 +1,7 @@
 import { getDb } from './database';
 
-// Keeps the LAST successful weather result, so the app can still show something
-// when there is no internet (this is the "graceful degradation" part).
+//keeps the LAST successful weather result, so the app can still show something
+//when there is no internet
 export async function saveWeatherCache(data) {
   const db = await getDb();
   await db.runAsync(

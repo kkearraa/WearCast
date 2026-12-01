@@ -3,7 +3,7 @@ import { resolveImageUri } from '../utils/imageStore';
 
 const newId = () => `${Date.now()}${Math.random().toString(36).slice(2, 8)}`;
 
-// Saves one outfit and its pieces together (all or nothing).
+//saves one outfit and its pieces together
 export async function saveOutfit(userId, { occasion, tip, weather, pieces }) {
   const db = await getDb();
   const id = newId();
@@ -41,8 +41,6 @@ export async function countOutfits(userId) {
   return row?.n ?? 0;
 }
 
-// All saved outfits of this user, newest first, with their clothes.
-// If every piece of an outfit was deleted from the closet, the empty outfit is removed.
 export async function getOutfits(userId) {
   const db = await getDb();
   await db.runAsync(

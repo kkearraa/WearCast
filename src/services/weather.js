@@ -1,8 +1,4 @@
 import { requestWeather } from './wearcastApi';
-
-// Gets the weather from OpenWeatherMap: directly with the user's own key if they saved one,
-// otherwise through the WearCast server (which holds the key).
-// Two free endpoints: current weather + 5-day forecast in 3-hour steps.
 const BASE = 'https://api.openweathermap.org/data/2.5';
 
 export class WeatherError extends Error {
@@ -19,7 +15,7 @@ async function fetchJson(url) {
   try {
     response = await fetch(url, { signal: controller.signal });
   } catch (e) {
-    throw new WeatherError('OFFLINE'); // no connection, DNS failure or timeout
+    throw new WeatherError('OFFLINE'); 
   } finally {
     clearTimeout(timer);
   }
@@ -35,7 +31,6 @@ async function fetchJson(url) {
   }
 }
 
-// OpenWeatherMap condition id -> Ionicons name (the "d"/"n" in the icon code = day/night)
 function iconFor(id, code) {
   const night = typeof code === 'string' && code.endsWith('n');
   if (id >= 200 && id < 300) return 'thunderstorm';
@@ -49,8 +44,6 @@ function iconFor(id, code) {
 
 const capitalize = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
 
-// Turns the two raw API answers into one small, tidy object that the screens
-// (and later the AI) can use. Temperatures are °C, wind is km/h.
 function normalize(current, forecast) {
   const w = current.weather?.[0] || {};
   const list = forecast.list || [];
@@ -68,7 +61,7 @@ function normalize(current, forecast) {
       high: Math.max(...temps),
       low: Math.min(...temps),
       humidity: current.main.humidity,
-      windKmh: (current.wind?.speed || 0) * 3.6, // API gives m/s
+      windKmh: (current.wind?.speed || 0) * 3.6,
       condition: w.main || '',
       description: capitalize(w.description || w.main || ''),
       icon: iconFor(w.id, w.icon),

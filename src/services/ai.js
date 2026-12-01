@@ -7,19 +7,12 @@ import { requestOutfit } from './wearcastApi';
 import { pickLocalOutfit } from './localOutfit';
 import { hasBuiltInService, OUTFIT_DEADLINE_MS } from '../config';
 
-// The whole "suggest an outfit" flow:
-// closet (Clean items only) + live weather + occasion  ->  AI  ->  checked outfit.
-//
-// Which AI is used:
-//   1. the user's own key for the chosen provider, if they saved one in Settings;
-//   2. otherwise the WearCast server (src/config.js), which holds your keys.
-// Whatever happens, the user gets an answer within OUTFIT_DEADLINE_MS: if the AI is slow
-// or fails, a quick pick from the closet is returned instead, marked with `fallback`.
+
 export async function suggestOutfit({ weather, occasion, previousItemIds = [] }) {
   if (!weather) throw new AiError('NO_WEATHER');
 
   const clothes = await getClothes();
-  const items = clothes.filter((c) => c.status === 'Clean'); // laundry items are never suggested
+  const items = clothes.filter((c) => c.status === 'Clean'); //laundry items are never suggested
   if (items.length === 0) throw new AiError('NO_CLOTHES');
 
   const settings = await getSettings();
@@ -33,7 +26,7 @@ export async function suggestOutfit({ weather, occasion, previousItemIds = [] })
     fallback: code,
   });
 
-  // Nothing to ask (no own key, no server configured): still give an outfit.
+
   if (!ownKey && !hasBuiltInService()) return quickPick('NO_KEY');
 
   const deadline = Date.now() + OUTFIT_DEADLINE_MS;
@@ -60,6 +53,6 @@ export async function suggestOutfit({ weather, occasion, previousItemIds = [] })
   } catch (e) {
     const code = e?.code || 'SERVER';
     console.warn(`AI outfit failed (${code}${e?.detail ? `: ${e.detail}` : ''}), using a quick pick instead`);
-    return quickPick(code); // the screen explains why, e.g. "your key was not accepted"
+    return quickPick(code); 
   }
 }

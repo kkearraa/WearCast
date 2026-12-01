@@ -13,7 +13,7 @@ const parseSeasons = (value) => {
   }
 };
 
-// database row  ->  the item shape the screens already use
+//database row  ->  the item shape the screens already use
 const rowToItem = (r) => ({
   id: r.id,
   userId: r.user_id,
@@ -22,12 +22,12 @@ const rowToItem = (r) => ({
   formality: r.formality,
   seasons: parseSeasons(r.seasons),
   status: r.status,
-  image: resolveImageUri(r.image_path), // full address, ready for <Image>
-  imagePath: r.image_path, // relative path as stored in the database
+  image: resolveImageUri(r.image_path), 
+  imagePath: r.image_path,
   addedOn: new Date(r.created_at).toLocaleDateString(),
 });
 
-// Columns that updateClothing() is allowed to change (item field -> column name)
+//columns that updateClothing() is allowed to change 
 const EDITABLE = {
   name: 'name',
   category: 'category',
@@ -95,7 +95,7 @@ export async function updateClothing(id, fields) {
   if (sets.length === 0) return;
 
   const db = await getDb();
-  // Always limited to the signed-in user's own items.
+  
   await db.runAsync(
     `UPDATE clothes SET ${sets.join(', ')} WHERE id = ? AND user_id = ?`,
     ...values,
@@ -110,7 +110,7 @@ export async function deleteClothing(id) {
   const row = await db.getFirstAsync('SELECT image_path FROM clothes WHERE id = ? AND user_id = ?', id, userId);
   if (!row) return;
   await db.runAsync('DELETE FROM clothes WHERE id = ? AND user_id = ?', id, userId);
-  if (row?.image_path) await deleteImageFile(row.image_path); // don't leave orphan photos
+  if (row?.image_path) await deleteImageFile(row.image_path); 
 }
 
 export async function clearClothesForUser(userId) {
@@ -123,7 +123,7 @@ export async function clearClothesForUser(userId) {
   for (const r of rows) await deleteImageFile(r.image_path);
 }
 
-// Counts computed by the database itself (used by the Home screen)
+//counts computed by the database itself 
 export async function getClothingStats(userId) {
   const db = await getDb();
   const row = await db.getFirstAsync(

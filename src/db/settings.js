@@ -1,13 +1,11 @@
 import { getDb } from './database';
 
-// Non-secret app settings, stored in the SQLite `settings` table.
-// (API keys are NOT stored here: they go in secure storage, see utils/secrets.js.)
 const DEFAULTS = {
-  units: 'metric', // 'metric' = °C, km/h   |   'imperial' = °F, mph
+  units: 'metric', 
   useGps: '1',
   cacheWeather: '1',
   aiProvider: 'Gemini',
-  themeMode: 'system', // 'system' | 'light' | 'dark'
+  themeMode: 'system',
 };
 
 export async function getSettings() {

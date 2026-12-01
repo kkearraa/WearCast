@@ -10,12 +10,12 @@ import { useStyles } from '../context/ThemeContext';
 
 export default function ItemDetailScreen({ route, navigation }) {
   const { colors, styles, isDark } = useStyles(makeStyles);
-  const initial = route.params.item; // always passed by the Closet and Saved outfits screens
+  const initial = route.params.item; //always passed by the Closet and Saved outfits screens
   const [item, setItem] = useState(initial);
   const [inLaundry, setInLaundry] = useState(initial.status === 'In Laundry');
   const meta = getCategoryMeta(item.category, isDark);
 
-  // Reload from the database whenever we come back (e.g. after saving in the Edit form)
+  //reload from the database whenever we come back
   useFocusEffect(
     useCallback(() => {
       (async () => {
@@ -40,7 +40,7 @@ export default function ItemDetailScreen({ route, navigation }) {
       await updateItemStatus(item.id, next ? 'In Laundry' : 'Clean');
     } catch (e) {
       console.error(e);
-      setInLaundry(!next); // undo on failure
+      setInLaundry(!next); 
       Alert.alert('Error', 'Could not update the item.');
     }
   };

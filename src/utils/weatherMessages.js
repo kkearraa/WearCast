@@ -1,7 +1,6 @@
 import { timeAgo } from './units';
 
-// Friendly text for every way the weather can fail.
-// action: 'settings' (open Settings) | 'phone' (open phone settings) | 'retry'
+//riendly text for every way the weather can fail
 const PROBLEMS = {
   NO_KEY: {
     icon: 'key-outline',
@@ -64,7 +63,7 @@ const PROBLEMS = {
 
 export const getWeatherProblem = (code) => PROBLEMS[code] || PROBLEMS.SERVER;
 
-// Banner text shown when old (saved) weather is displayed instead of fresh data
+//banner text shown when old (saved) weather is displayed instead of fresh data
 export const cacheBannerText = (code, fetchedAt) =>
   code === 'OFFLINE'
     ? `You're offline. Showing the weather saved ${timeAgo(fetchedAt)}.`

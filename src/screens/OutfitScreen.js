@@ -17,24 +17,24 @@ import { useStyles } from '../context/ThemeContext';
 export default function OutfitScreen({ navigation }) {
   const { colors, styles, isDark } = useStyles(makeStyles);
   const [occasion, setOccasion] = useState('Casual');
-  const [result, setResult] = useState(null); // { pieces:[{item, reason}], tip, occasion }
+  const [result, setResult] = useState(null); //{ pieces:[{item, reason}], tip, occasion }
   const [aiError, setAiError] = useState(null);
   const [generating, setGenerating] = useState(false);
-  const [cleanItems, setCleanItems] = useState([]); // swap candidates
-  const [savedId, setSavedId] = useState(null); // id of the saved copy, if saved
+  const [cleanItems, setCleanItems] = useState([]); //swap candidates
+  const [savedId, setSavedId] = useState(null); //id of the saved copy, if saved
   const [saving, setSaving] = useState(false);
   const { weather, source, error, loading, units, refresh } = useWeather();
   const c = weather?.current;
   const isOffline = error === 'OFFLINE';
 
-  // Make sure the weather is loaded (and fresh) whenever this tab is opened
+  //make sure the weather is loaded and fresh whenever this tab is opened
   useFocusEffect(
     useCallback(() => {
       refresh(false);
     }, [refresh])
   );
 
-  // After a few seconds of waiting, tell the user it is still working.
+  //after a few seconds of waiting, tell the user it is still working
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     if (!generating) {
@@ -65,11 +65,11 @@ export default function OutfitScreen({ navigation }) {
     }
   };
 
-  // Other clean pieces of the same category that are not already in the outfit
+  //other clean pieces of the same category that are not already in the outfit
   const alternativesFor = (piece) =>
     cleanItems.filter((i) => i.category === piece.item.category && i.id !== piece.item.id);
 
-  // Swap is local (no AI, no internet): cycles to the next clean piece of that category
+  //swap is local (no AI, no internet): cycles to the next clean piece of that category
   const handleSwap = (index) => {
     const piece = result.pieces[index];
     const sameCategory = cleanItems.filter((i) => i.category === piece.item.category);
@@ -78,7 +78,7 @@ export default function OutfitScreen({ navigation }) {
     if (!next || next.id === piece.item.id) return;
     const pieces = result.pieces.map((p, i) => (i === index ? { item: next, reason: '' } : p));
     setResult({ ...result, pieces });
-    setSavedId(null); // it is a different outfit now
+    setSavedId(null); //it is a different outfit now
   };
 
   const handleToggleSave = async () => {

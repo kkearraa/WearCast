@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { radius } from '../theme';
 import { useStyles } from '../context/ThemeContext';
 
-// Red message box for form errors. Renders nothing when there's no message.
+//red message box for form errors, renders nothing when there's no message
 export default function FormError({ message, style }) {
   const { colors, styles } = useStyles(makeStyles);
   if (!message) return null;

@@ -1,7 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 
-// Remembers which user is logged in (just the user id, not the password)
-// in the phone's encrypted secure storage.
+//remembers which user is logged in (just the user id, not the password)
+//in the phone's encrypted secure storage
 const KEY = 'wearcast_session_user';
 
 export const saveSession = async (userId) => {

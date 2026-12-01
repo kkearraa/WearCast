@@ -3,8 +3,7 @@ import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import { radius, getCategoryMeta } from '../theme';
 import { useStyles } from '../context/ThemeContext';
 
-// Grid tile for a clothing item. Works with your existing item shape
-// ({ id, name, category, status }) and any extra fields (image, formality...).
+//grid tile for a clothing item, works with your existing item shape
 export default function ClothingCard({ item, onPress }) {
   const { colors, styles, isDark } = useStyles(makeStyles);
   const meta = getCategoryMeta(item.category, isDark);

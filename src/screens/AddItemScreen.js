@@ -13,7 +13,6 @@ import { useStyles } from '../context/ThemeContext';
 
 export default function AddItemScreen({ navigation, route }) {
   const { colors, styles } = useStyles(makeStyles);
-  // When opened from "Edit" an existing item is passed in; otherwise this is the Add form.
   const editing = route?.params?.item || null;
   const isEdit = !!editing;
 
@@ -24,7 +23,7 @@ export default function AddItemScreen({ navigation, route }) {
   const [inLaundry, setInLaundry] = useState(editing?.status === 'In Laundry');
   const [saving, setSaving] = useState(false);
 
-  // Photo: what is shown now, and whether the user changed it
+  //photo: what is shown now, and whether the user changed it
   const [photoUri, setPhotoUri] = useState(editing?.image || null);
   const [photoChanged, setPhotoChanged] = useState(false);
 
@@ -87,7 +86,7 @@ export default function AddItemScreen({ navigation, route }) {
     setPhotoChanged(true);
   };
 
-  // Adds a new item, or updates the existing one when editing
+  //adds a new item, or updates the existing one when editing
   const handleSave = async () => {
     if (!name.trim()) {
       Alert.alert('Error', 'Please enter an item name.');
@@ -103,15 +102,14 @@ export default function AddItemScreen({ navigation, route }) {
     };
 
     setSaving(true);
-    let newPath = null; // permanent copy of a newly chosen photo
+    let newPath = null; 
     try {
       if (photoChanged && photoUri) newPath = await saveImageFile(photoUri);
 
       if (isEdit) {
         const patch = { ...data };
-        if (photoChanged) patch.image = newPath; // new photo, or null when removed
+        if (photoChanged) patch.image = newPath; 
         await updateItem(editing.id, patch);
-        // the old photo is no longer used
         if (photoChanged && editing.imagePath) await deleteImageFile(editing.imagePath);
       } else {
         await addClothingItem({ ...data, image: newPath });
@@ -119,7 +117,7 @@ export default function AddItemScreen({ navigation, route }) {
       navigation.goBack();
     } catch (e) {
       console.error(e);
-      if (newPath) await deleteImageFile(newPath); // don't leave an unused copy behind
+      if (newPath) await deleteImageFile(newPath); //don't leave an unused copy behind
       Alert.alert('Error', 'Could not save the item. Please try again.');
       setSaving(false);
     }

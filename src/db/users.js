@@ -15,7 +15,7 @@ const getInitials = (name) => {
   return (first + last).toUpperCase();
 };
 
-// database row -> user object used by the screens (never includes the hash or salt)
+//database row -> user object used by the screens (never includes the hash or salt)
 const rowToUser = (r) => ({
   id: r.id,
   name: r.name,
@@ -64,7 +64,7 @@ export async function createUser({ name, email, password }) {
   return rowToUser({ id, name: name.trim(), email: cleanEmail, created_at: createdAt });
 }
 
-// Returns the user if email + password match, otherwise null.
+//returns the user if email + password match, otherwise null
 export async function verifyLogin(email, password) {
   const db = await getDb();
   const row = await db.getFirstAsync('SELECT * FROM users WHERE email = ?', normalizeEmail(email));
@@ -94,8 +94,8 @@ export async function updateUserProfile(id, { name, email }) {
   return getUserById(id);
 }
 
-// Removes the account and everything that belongs to it (closet, photos, saved outfits).
-// Required by the App Store and Google Play for any app that lets people create an account.
+//removes the account and everything that belongs to it (closet, photos, saved outfits);
+//required by the App Store and Google Play for any app that lets people create an account
 export async function deleteUser(id) {
   if (!id || id === GUEST_ID) throw new Error('CANNOT_DELETE_GUEST');
   const db = await getDb();
@@ -104,7 +104,7 @@ export async function deleteUser(id) {
     id
   );
   await db.withTransactionAsync(async () => {
-    // Deleted explicitly as well as by ON DELETE CASCADE, in case an old database lacks the keys.
+    //deleted explicitly as well as by ON DELETE CASCADE, in case an old database lacks the keys
     await db.runAsync('DELETE FROM outfits WHERE user_id = ?', id);
     await db.runAsync('DELETE FROM clothes WHERE user_id = ?', id);
     await db.runAsync('DELETE FROM users WHERE id = ?', id);

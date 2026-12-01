@@ -1,7 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 
 // API keys live in the phone's encrypted secure storage, never in the code
-// (so they can't leak when you push the project to GitHub).
 const WEATHER_KEY = 'wearcast_weather_api_key';
 const aiKeyName = (provider) => `wearcast_ai_key_${String(provider).toLowerCase()}`;
 
@@ -14,7 +13,7 @@ const read = async (name) => {
 };
 
 const write = async (name, value) => {
-  const clean = (value || '').replace(/\s+/g, ''); // keys never contain spaces or line breaks
+  const clean = (value || '').replace(/\s+/g, ''); 
   if (!clean) return;
   await SecureStore.setItemAsync(name, clean);
 };

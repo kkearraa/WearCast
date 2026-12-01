@@ -3,7 +3,7 @@ import { useColorScheme } from 'react-native';
 import { getSettings, setSetting } from '../db/settings';
 import { lightColors, darkColors, lightShadow, darkShadow } from '../theme';
 
-// Theme mode: 'system' follows the phone, 'light' / 'dark' are the user's choice.
+//theme mode: 'system' follows the phone, 'light'/'dark' are the user's choice
 const ThemeContext = createContext(null);
 
 export function ThemeProvider({ children }) {
@@ -16,7 +16,7 @@ export function ThemeProvider({ children }) {
         const s = await getSettings();
         setModeState(s.themeMode);
       } catch {
-        // keep the default
+        //keep the default
       }
     })();
   }, []);
@@ -46,8 +46,7 @@ export function ThemeProvider({ children }) {
 
 export const useTheme = () => useContext(ThemeContext);
 
-// Screens write their styles as makeStyles({ colors, shadow }); this rebuilds them
-// only when the theme actually changes.
+//screens write their styles as makeStyles, this rebuilds them only when the theme actually changes
 export function useStyles(makeStyles) {
   const theme = useContext(ThemeContext);
   const styles = useMemo(

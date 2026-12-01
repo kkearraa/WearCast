@@ -68,7 +68,7 @@ export default function AppNavigator() {
   const { colors } = useTheme();
   const { user, loading } = useAuth();
 
-  // While we check for a saved login, show a splash instead of flashing the Welcome screen.
+  //while we check for a saved login, show a splash instead of flashing the Welcome screen
   if (loading) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' }}>
@@ -78,7 +78,7 @@ export default function AppNavigator() {
     );
   }
 
-  // A remembered (non-guest) login goes straight to the app.
+  //a remembered login goes straight to the app
   const startRoute = user && !user.isGuest ? 'Main' : 'Welcome';
 
   return (

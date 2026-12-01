@@ -1,9 +1,5 @@
-// Pure helpers (no network, no database): build the text we send to the AI,
-// and check the answer that comes back. Keeping them separate makes them easy to test.
-
 const ORDER = ['Outerwear', 'Tops', 'Bottoms', 'Shoes'];
 
-// What the AI is told. Items get SHORT ids ("1", "2", ...) so it can't mistype our long real ids.
 export function buildPrompt({ weather, occasion, items, previousItemIds = [] }) {
   const c = weather.current;
   const month = new Date().toLocaleString('en', { month: 'long' });
@@ -51,7 +47,6 @@ export function buildPrompt({ weather, occasion, items, previousItemIds = [] }) 
   return lines.join('\n');
 }
 
-// Pulls the JSON out of the AI's text (it sometimes wraps it in ``` fences or adds words).
 function extractJson(text) {
   if (typeof text !== 'string') return null;
   const cleaned = text.replace(/```(?:json)?/gi, '').trim();
@@ -69,7 +64,6 @@ function extractJson(text) {
   }
 }
 
-// Checks the answer against the real closet. Returns { pieces:[{item, reason}], tip } or null.
 export function parseOutfit(text, items) {
   const data = extractJson(text);
   if (!data || !Array.isArray(data.pieces)) return null;
@@ -90,7 +84,6 @@ export function parseOutfit(text, items) {
   }
   if (pieces.length === 0) return null;
 
-  // Show in a natural order: outerwear, top, bottom, shoes
   pieces.sort((a, b) => ORDER.indexOf(a.item.category) - ORDER.indexOf(b.item.category));
 
   const tip = typeof data.tip === 'string' ? data.tip.trim().slice(0, 500) : '';

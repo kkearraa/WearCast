@@ -6,7 +6,6 @@ import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import { AuthProvider } from './src/context/AuthContext';
 import { WeatherProvider } from './src/context/WeatherContext';
 
-// Needs to sit inside ThemeProvider so the navigation container follows the theme.
 function Root() {
   const { isDark, colors } = useTheme();
   const base = isDark ? DarkTheme : DefaultTheme;

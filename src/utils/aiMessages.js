@@ -1,5 +1,3 @@
-// Friendly text for every way the AI step can fail.
-// action: 'settings' | 'closet' | 'weather' | 'retry'
 const PROBLEMS = {
   NO_KEY: {
     icon: 'key-outline',
@@ -81,9 +79,6 @@ const PROBLEMS = {
 };
 
 export const getAiProblem = (code) => PROBLEMS[code] || PROBLEMS.SERVER;
-
-// Short line shown above a "Quick pick" outfit (made on the phone when the AI could not answer).
-// action: what the "Fix" link does, or null when there is nothing for the user to fix.
 const FALLBACK_NOTES = {
   NO_KEY: { text: 'Made on your phone. Add an AI key in Settings for stylist picks.', action: 'settings' },
   BAD_KEY: { text: 'Made on your phone, because your AI key was not accepted.', action: 'settings' },

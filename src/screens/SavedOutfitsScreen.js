@@ -8,7 +8,7 @@ import { useStyles } from '../context/ThemeContext';
 
 export default function SavedOutfitsScreen({ navigation }) {
   const { colors, styles, isDark } = useStyles(makeStyles);
-  const [outfits, setOutfits] = useState(null); // null = still loading
+  const [outfits, setOutfits] = useState(null); 
 
   const load = useCallback(async () => setOutfits(await getSavedOutfits()), []);
   useFocusEffect(
@@ -17,7 +17,6 @@ export default function SavedOutfitsScreen({ navigation }) {
     }, [load])
   );
 
-  // The detail screen wants the full item, so fetch it from the closet first
   const openItem = async (id) => {
     const full = await getItemById(id);
     if (full) navigation.navigate('ItemDetail', { item: full });

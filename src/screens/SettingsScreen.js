@@ -31,7 +31,7 @@ export default function SettingsScreen() {
   const [cacheWeather, setCacheWeather] = useState(true);
   const [provider, setProvider] = useState('Gemini');
 
-  // Keys are never shown again after saving: we only remember whether one exists.
+  //keys are never shown again after saving: we only remember whether one exists
   const [weatherKey, setWeatherKey] = useState('');
   const [aiKey, setAiKey] = useState('');
   const [hasWeatherKey, setHasWeatherKey] = useState(false);
@@ -40,9 +40,9 @@ export default function SettingsScreen() {
   const [showOwnKeys, setShowOwnKeys] = useState(false);
   const [savingKeys, setSavingKeys] = useState(false);
   const [testing, setTesting] = useState(false);
-  const [testResult, setTestResult] = useState(null); // { ok, text }
+  const [testResult, setTestResult] = useState(null); 
 
-  // If something weather-related changed, reload the weather when leaving this screen
+  //if something weather-related changed, reload the weather when leaving this screen
   const dirty = useRef(false);
   useEffect(() => {
     return () => {
@@ -50,7 +50,7 @@ export default function SettingsScreen() {
     };
   }, [refresh]);
 
-  // load saved settings once
+  //load saved settings once
   useEffect(() => {
     (async () => {
       const s = await getSettings();
@@ -62,7 +62,7 @@ export default function SettingsScreen() {
       const anyAi = !!(await getAiApiKey('Gemini')) || !!(await getAiApiKey('OpenAI'));
       setHasWeatherKey(weather);
       setHasAiKey(ai);
-      if (weather || anyAi) setShowOwnKeys(true); // keys already saved: show them
+      if (weather || anyAi) setShowOwnKeys(true);
     })();
   }, []);
 
@@ -75,7 +75,7 @@ export default function SettingsScreen() {
   const onCache = async (value) => {
     setCacheWeather(value);
     await setSetting('cacheWeather', value);
-    if (!value) await clearWeatherCache(); // also forget what was saved
+    if (!value) await clearWeatherCache(); 
   };
 
   const onProvider = async (name) => {
@@ -121,7 +121,7 @@ export default function SettingsScreen() {
         onPress: async () => {
           await removeWeatherApiKey();
           setHasWeatherKey(false);
-          dirty.current = true; // reload weather (now via the built-in service) when leaving
+          dirty.current = true; 
         },
       },
     ]);
@@ -140,7 +140,7 @@ export default function SettingsScreen() {
       },
     ]);
 
-  // Checks the SAVED key for the selected provider with a tiny request.
+  
   const handleTestKey = async () => {
     setTestResult(null);
     setTesting(true);
@@ -151,11 +151,9 @@ export default function SettingsScreen() {
         setTestResult({ ok: false, text: `No ${provider} key saved yet. Paste it above and tap Save API keys first.` });
         return;
       }
-      // Only the start, the end and the length are shown, so you can compare with the original.
       hint = `${stored.slice(0, 4)}...${stored.slice(-3)}, ${stored.length} characters`;
       await checkAiKey(provider, stored);
 
-      // Second stage: a real (tiny) generation request, the same kind the Outfit tab sends.
       const started = Date.now();
       const seconds = () => ((Date.now() - started) / 1000).toFixed(1);
       try {
@@ -181,7 +179,6 @@ export default function SettingsScreen() {
     }
   };
 
-  // Moved here from the old Home screen: your existing "Clear Wardrobe" feature
   const handleClearAll = () => {
     Alert.alert('Clear wardrobe?', 'This removes every item saved in your closet on this device.', [
       { text: 'Cancel', style: 'cancel' },

@@ -4,8 +4,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { radius } from '../theme';
 import { useStyles } from '../context/ThemeContext';
 
-// variant: 'primary' | 'secondary' | 'ghost' | 'danger'
-// loading: shows a spinner and blocks extra taps while something is happening
+//variant: 'primary' | 'secondary' | 'ghost' | 'danger'
+//loading: shows a spinner and blocks extra taps while something is happening
 export default function PrimaryButton({
   title,
   onPress,

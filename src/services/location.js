@@ -13,13 +13,11 @@ const withTimeout = (promise, ms) =>
     new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT')), ms)),
   ]);
 
-// Asks permission (the first time) and returns the phone's coordinates.
 export async function getCoordinates() {
   const permission = await Location.requestForegroundPermissionsAsync();
   if (!permission.granted) throw new LocationError('NO_PERMISSION');
 
   try {
-    // A recent position is instant and good enough for weather
     const last = await Location.getLastKnownPositionAsync({
       maxAge: 10 * 60 * 1000,
       requiredAccuracy: 5000,

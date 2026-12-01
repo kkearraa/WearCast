@@ -1,13 +1,9 @@
 import * as SecureStore from 'expo-secure-store';
 import { WEARCAST_API_URL, WEARCAST_APP_TOKEN } from '../config';
 
-// Talks to the WearCast server (see /server). Errors carry the same codes as aiClients.js,
-// so the screens show the same messages whichever path is used.
-
 const DEVICE_KEY = 'wearcast_device_id';
 let deviceId = null;
 
-// A random id made on first launch. The server uses it to rate-limit one phone, not everyone.
 async function getDeviceId() {
   if (deviceId) return deviceId;
   try {
@@ -74,7 +70,6 @@ async function request(path, { method = 'GET', body, timeoutMs }) {
   throw new ApiError(['RATE_LIMIT', 'TIMEOUT'].includes(code) ? code : 'SERVER', `HTTP ${response.status}`);
 }
 
-// Returns the AI's raw text; the app checks it with parseOutfit() exactly as before.
 export async function requestOutfit({ weather, occasion, items, previousItemIds }, timeoutMs) {
   const data = await request('/outfit', {
     method: 'POST',
@@ -96,7 +91,6 @@ export async function requestOutfit({ weather, occasion, items, previousItemIds 
   return { text: data.text, provider: data.provider || 'AI' };
 }
 
-// Returns the two raw OpenWeatherMap answers; weather.js turns them into the app's format.
 export async function requestWeather(lat, lon) {
   const data = await request(`/weather?lat=${lat}&lon=${lon}`, { timeoutMs: 12000 });
   if (!data?.current || !data?.forecast) throw new ApiError('SERVER');

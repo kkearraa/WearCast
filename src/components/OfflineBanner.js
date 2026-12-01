@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { radius } from '../theme';
 import { useStyles } from '../context/ThemeContext';
 
-// Shown when there's no connection / weather couldn't be loaded (graceful degradation).
+//shown when there's no connection/weather couldn't be loaded
 export default function OfflineBanner({ message }) {
   const { styles, isDark } = useStyles(makeStyles);
   return (

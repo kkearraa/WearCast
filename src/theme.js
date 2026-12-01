@@ -1,4 +1,4 @@
-// Central design tokens so every screen looks consistent.
+//central design tokens so every screen looks consistent
 export const lightColors = {
   bg: '#F5F6FA',
   card: '#FFFFFF',
@@ -25,7 +25,7 @@ export const lightColors = {
 
 
 export const darkColors = {
-  // Dark mode: soft bluish-grey (not pure black)
+  //dark mode
   bg: '#171C2B',
   card: '#222A3D',
   ink: '#E9EDF7',

@@ -1,5 +1,3 @@
-// App-facing data API. Screens import from here and never touch the database directly.
-// Every function works on the CURRENT user's closet, so accounts stay separate.
 import { getCurrentUserId } from '../db/session';
 import {
   getClothesByUser,
@@ -12,7 +10,6 @@ import {
 } from '../db/clothes';
 import { saveOutfit, deleteOutfit, getOutfits, countOutfits } from '../db/outfits';
 
-// Reads never crash the app: on any error they return an empty result instead.
 export const getClothes = async () => {
   try {
     return await getClothesByUser(getCurrentUserId());
@@ -40,7 +37,6 @@ export const getStats = async () => {
   }
 };
 
-// Writes throw on failure so the screen can show an error message.
 export const addClothingItem = (item) => addClothing(getCurrentUserId(), item);
 
 export const updateItem = (id, fields) => updateClothing(id, fields);
@@ -59,7 +55,6 @@ export const clearClothes = async () => {
   }
 };
 
-// ---- Saved outfits (current user) ----
 export const saveOutfitForUser = (outfit) => saveOutfit(getCurrentUserId(), outfit);
 export const deleteSavedOutfit = (id) => deleteOutfit(getCurrentUserId(), id);
 export const getSavedOutfits = async () => {
