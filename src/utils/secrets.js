@@ -21,6 +21,20 @@ const write = async (name, value) => {
 
 export const getWeatherApiKey = () => read(WEATHER_KEY);
 export const setWeatherApiKey = (key) => write(WEATHER_KEY, key);
+export const removeWeatherApiKey = async () => {
+  try {
+    await SecureStore.deleteItemAsync(WEATHER_KEY);
+  } catch (e) {
+    console.warn('Could not remove key', e);
+  }
+};
 
 export const getAiApiKey = (provider) => read(aiKeyName(provider));
 export const setAiApiKey = (provider, key) => write(aiKeyName(provider), key);
+export const removeAiApiKey = async (provider) => {
+  try {
+    await SecureStore.deleteItemAsync(aiKeyName(provider));
+  } catch (e) {
+    console.warn('Could not remove key', e);
+  }
+};

@@ -1,6 +1,7 @@
 import { getDb } from './database';
 import { GUEST_ID } from './session';
 import { generateSalt, hashPassword, safeEqual } from '../utils/security';
+import { deleteImageFile } from '../utils/imageStore';
 
 const newId = () => `u${Date.now()}${Math.random().toString(36).slice(2, 8)}`;
 
@@ -91,6 +92,24 @@ export async function updateUserProfile(id, { name, email }) {
     throw e;
   }
   return getUserById(id);
+}
+
+// Removes the account and everything that belongs to it (closet, photos, saved outfits).
+// Required by the App Store and Google Play for any app that lets people create an account.
+export async function deleteUser(id) {
+  if (!id || id === GUEST_ID) throw new Error('CANNOT_DELETE_GUEST');
+  const db = await getDb();
+  const photos = await db.getAllAsync(
+    'SELECT image_path FROM clothes WHERE user_id = ? AND image_path IS NOT NULL',
+    id
+  );
+  await db.withTransactionAsync(async () => {
+    // Deleted explicitly as well as by ON DELETE CASCADE, in case an old database lacks the keys.
+    await db.runAsync('DELETE FROM outfits WHERE user_id = ?', id);
+    await db.runAsync('DELETE FROM clothes WHERE user_id = ?', id);
+    await db.runAsync('DELETE FROM users WHERE id = ?', id);
+  });
+  for (const p of photos) await deleteImageFile(p.image_path);
 }
 
 export async function changeUserPassword(id, currentPassword, newPassword) {

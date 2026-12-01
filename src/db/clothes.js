@@ -1,5 +1,6 @@
 import { getDb } from './database';
 import { resolveImageUri, deleteImageFile } from '../utils/imageStore';
+import { getCurrentUserId } from './session';
 
 const newId = () => `${Date.now()}${Math.random().toString(36).slice(2, 8)}`;
 
@@ -94,13 +95,21 @@ export async function updateClothing(id, fields) {
   if (sets.length === 0) return;
 
   const db = await getDb();
-  await db.runAsync(`UPDATE clothes SET ${sets.join(', ')} WHERE id = ?`, ...values, id);
+  // Always limited to the signed-in user's own items.
+  await db.runAsync(
+    `UPDATE clothes SET ${sets.join(', ')} WHERE id = ? AND user_id = ?`,
+    ...values,
+    id,
+    getCurrentUserId()
+  );
 }
 
 export async function deleteClothing(id) {
   const db = await getDb();
-  const row = await db.getFirstAsync('SELECT image_path FROM clothes WHERE id = ?', id);
-  await db.runAsync('DELETE FROM clothes WHERE id = ?', id);
+  const userId = getCurrentUserId();
+  const row = await db.getFirstAsync('SELECT image_path FROM clothes WHERE id = ? AND user_id = ?', id, userId);
+  if (!row) return;
+  await db.runAsync('DELETE FROM clothes WHERE id = ? AND user_id = ?', id, userId);
   if (row?.image_path) await deleteImageFile(row.image_path); // don't leave orphan photos
 }
 

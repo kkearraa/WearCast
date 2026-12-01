@@ -8,8 +8,17 @@ import PrimaryButton from '../components/PrimaryButton';
 import { useWeather } from '../context/WeatherContext';
 import { getSettings, setSetting } from '../db/settings';
 import { clearWeatherCache } from '../db/weatherCache';
-import { getWeatherApiKey, setWeatherApiKey, getAiApiKey, setAiApiKey } from '../utils/secrets';
+import {
+  getWeatherApiKey,
+  setWeatherApiKey,
+  removeWeatherApiKey,
+  getAiApiKey,
+  setAiApiKey,
+  removeAiApiKey,
+} from '../utils/secrets';
+import { hasBuiltInService } from '../config';
 import { checkAiKey, callGemini, callOpenAI } from '../services/aiClients';
+import { getAiProblem } from '../utils/aiMessages';
 import { clearClothes } from '../utils/storage';
 import { radius } from '../theme';
 import { useStyles } from '../context/ThemeContext';
@@ -27,6 +36,8 @@ export default function SettingsScreen() {
   const [aiKey, setAiKey] = useState('');
   const [hasWeatherKey, setHasWeatherKey] = useState(false);
   const [hasAiKey, setHasAiKey] = useState(false);
+  const builtIn = hasBuiltInService();
+  const [showOwnKeys, setShowOwnKeys] = useState(false);
   const [savingKeys, setSavingKeys] = useState(false);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState(null); // { ok, text }
@@ -46,8 +57,12 @@ export default function SettingsScreen() {
       setUseGps(s.useGps);
       setCacheWeather(s.cacheWeather);
       setProvider(s.aiProvider);
-      setHasWeatherKey(!!(await getWeatherApiKey()));
-      setHasAiKey(!!(await getAiApiKey(s.aiProvider)));
+      const weather = !!(await getWeatherApiKey());
+      const ai = !!(await getAiApiKey(s.aiProvider));
+      const anyAi = !!(await getAiApiKey('Gemini')) || !!(await getAiApiKey('OpenAI'));
+      setHasWeatherKey(weather);
+      setHasAiKey(ai);
+      if (weather || anyAi) setShowOwnKeys(true); // keys already saved: show them
     })();
   }, []);
 
@@ -97,6 +112,34 @@ export default function SettingsScreen() {
     }
   };
 
+  const handleRemoveWeatherKey = () =>
+    Alert.alert('Remove weather key?', 'The key will be deleted from this device.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Remove',
+        style: 'destructive',
+        onPress: async () => {
+          await removeWeatherApiKey();
+          setHasWeatherKey(false);
+          dirty.current = true; // reload weather (now via the built-in service) when leaving
+        },
+      },
+    ]);
+
+  const handleRemoveAiKey = () =>
+    Alert.alert(`Remove ${provider} key?`, 'The key will be deleted from this device.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Remove',
+        style: 'destructive',
+        onPress: async () => {
+          await removeAiApiKey(provider);
+          setHasAiKey(false);
+          setTestResult(null);
+        },
+      },
+    ]);
+
   // Checks the SAVED key for the selected provider with a tiny request.
   const handleTestKey = async () => {
     setTestResult(null);
@@ -122,7 +165,7 @@ export default function SettingsScreen() {
       } catch (e) {
         setTestResult({
           ok: false,
-          text: `Key is valid, but a test request failed after ${seconds()} s: ${e.code}${e.detail ? ` (${e.detail})` : ''}.`,
+          text: `Key is valid, but a test request failed after ${seconds()} s: ${getAiProblem(e.code).title}${e.detail ? ` (${e.detail})` : ''}.`,
         });
       }
     } catch (e) {
@@ -205,7 +248,30 @@ export default function SettingsScreen() {
             value={useGps}
             onChange={onGps}
           />
-          <Divider />
+        </View>
+
+        <Text style={styles.group}>AI stylist & API keys</Text>
+        {builtIn && !showOwnKeys ? (
+          <View style={[styles.card, { marginBottom: 18 }]}>
+            <Text style={styles.rowTitle}>Ready to use</Text>
+            <Text style={styles.help}>
+              Weather and AI outfits work out of the box. You don't need any API keys.
+            </Text>
+            <TouchableOpacity onPress={() => setShowOwnKeys(true)} style={{ marginTop: 12 }} hitSlop={8}>
+              <Text style={[styles.help, { color: colors.primary, fontWeight: '700' }]}>
+                Advanced: use my own API keys
+              </Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+        <>
+        <View style={styles.card}>
+          {builtIn && (
+            <Text style={[styles.help, { marginBottom: 12 }]}>
+              Optional. With your own key the app talks to the provider directly; without one it uses
+              WearCast's built-in service.
+            </Text>
+          )}
           <Field
             label="OpenWeatherMap API key"
             icon="key-outline"
@@ -218,11 +284,13 @@ export default function SettingsScreen() {
           <Text style={styles.help}>
             Get a free key at openweathermap.org. A brand-new key can take up to 2 hours to activate.
           </Text>
-        </View>
-
-        <Text style={styles.group}>AI stylist</Text>
-        <View style={styles.card}>
-          <Text style={styles.rowTitle}>Provider</Text>
+          {hasWeatherKey && (
+            <TouchableOpacity onPress={handleRemoveWeatherKey} style={{ marginTop: 12 }} hitSlop={8}>
+              <Text style={[styles.help, { color: colors.danger, fontWeight: '700' }]}>Remove saved weather key</Text>
+            </TouchableOpacity>
+          )}
+          <Divider />
+          <Text style={styles.rowTitle}>AI provider</Text>
           <View style={styles.chips}>
             {['Gemini', 'OpenAI'].map((p) => (
               <Chip key={p} label={p} active={provider === p} onPress={() => onProvider(p)} />
@@ -235,8 +303,18 @@ export default function SettingsScreen() {
             secure
             value={aiKey}
             onChangeText={setAiKey}
-            style={{ marginBottom: 0 }}
+            style={{ marginBottom: 6 }}
           />
+          <Text style={styles.help}>
+            {provider === 'OpenAI'
+              ? 'Create a key at platform.openai.com > API keys. OpenAI is pay-as-you-go: add a little credit under Billing first.'
+              : 'Get a free key at aistudio.google.com > Get API key.'}
+          </Text>
+          {hasAiKey && (
+            <TouchableOpacity onPress={handleRemoveAiKey} style={{ marginTop: 12 }} hitSlop={8}>
+              <Text style={[styles.help, { color: colors.danger, fontWeight: '700' }]}>Remove saved {provider} key</Text>
+            </TouchableOpacity>
+          )}
         </View>
 
         <PrimaryButton
@@ -260,6 +338,8 @@ export default function SettingsScreen() {
           </Text>
         )}
         <View style={{ height: 8 }} />
+        </>
+        )}
 
         <Text style={styles.group}>Offline & data</Text>
         <View style={styles.card}>

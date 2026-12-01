@@ -5,6 +5,7 @@ import { saveWeatherCache, loadWeatherCache } from '../db/weatherCache';
 import { getWeatherApiKey } from '../utils/secrets';
 import { getCoordinates } from '../services/location';
 import { fetchWeather } from '../services/weather';
+import { hasBuiltInService } from '../config';
 
 const STALE_MS = 10 * 60 * 1000; // weather younger than 10 minutes isn't re-downloaded
 const RETRY_MS = 60 * 1000; // after a failure, try again after 1 minute
@@ -53,8 +54,9 @@ export function WeatherProvider({ children }) {
 
       if (!settings.useGps) return await fallback('GPS_OFF');
 
+      // The user's own key wins; without one, the WearCast server is used (if configured).
       const apiKey = await getWeatherApiKey();
-      if (!apiKey) return await fallback('NO_KEY');
+      if (!apiKey && !hasBuiltInService()) return await fallback('NO_KEY');
 
       let coords;
       try {

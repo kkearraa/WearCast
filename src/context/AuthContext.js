@@ -6,6 +6,7 @@ import {
   getUserById,
   updateUserProfile,
   changeUserPassword,
+  deleteUser,
 } from '../db/users';
 import { saveSession, loadSession, clearSession } from '../utils/sessionStore';
 
@@ -76,9 +77,16 @@ export function AuthProvider({ children }) {
   const changePassword = (currentPassword, newPassword) =>
     changeUserPassword(user.id, currentPassword, newPassword);
 
+  // Permanently deletes the signed-in account and its data, then signs out.
+  const deleteAccount = async () => {
+    if (!user || user.isGuest) return;
+    await deleteUser(user.id);
+    await logOut();
+  };
+
   return (
     <AuthContext.Provider
-      value={{ user, loading, signUp, logIn, continueAsGuest, logOut, updateProfile, changePassword }}
+      value={{ user, loading, signUp, logIn, continueAsGuest, logOut, updateProfile, changePassword, deleteAccount }}
     >
       {children}
     </AuthContext.Provider>

@@ -1,4 +1,7 @@
-// Talks to the OpenWeatherMap API directly from the phone (no backend).
+import { requestWeather } from './wearcastApi';
+
+// Gets the weather from OpenWeatherMap: directly with the user's own key if they saved one,
+// otherwise through the WearCast server (which holds the key).
 // Two free endpoints: current weather + 5-day forecast in 3-hour steps.
 const BASE = 'https://api.openweathermap.org/data/2.5';
 
@@ -82,6 +85,15 @@ function normalize(current, forecast) {
 }
 
 export async function fetchWeather(lat, lon, apiKey) {
+  if (!apiKey) {
+    try {
+      const { current, forecast } = await requestWeather(lat, lon);
+      return normalize(current, forecast);
+    } catch (e) {
+      const code = e?.code === 'TIMEOUT' ? 'OFFLINE' : e?.code;
+      throw new WeatherError(['OFFLINE', 'RATE_LIMIT'].includes(code) ? code : 'SERVER');
+    }
+  }
   const query = `lat=${lat}&lon=${lon}&units=metric&appid=${encodeURIComponent(apiKey)}`;
   const [current, forecast] = await Promise.all([
     fetchJson(`${BASE}/weather?${query}`),

@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { View, Text, ScrollView, StyleSheet, TouchableOpacity, ActivityIndicator, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
@@ -9,7 +9,7 @@ import OfflineBanner from '../components/OfflineBanner';
 import { useWeather } from '../context/WeatherContext';
 import { getClothes, saveOutfitForUser, deleteSavedOutfit } from '../utils/storage';
 import { suggestOutfit } from '../services/ai';
-import { getAiProblem } from '../utils/aiMessages';
+import { getAiProblem, getFallbackNote } from '../utils/aiMessages';
 import { tempValue, windText, iconColor } from '../utils/units';
 import { formalities, radius, getCategoryMeta } from '../theme';
 import { useStyles } from '../context/ThemeContext';
@@ -33,6 +33,17 @@ export default function OutfitScreen({ navigation }) {
       refresh(false);
     }, [refresh])
   );
+
+  // After a few seconds of waiting, tell the user it is still working.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!generating) {
+      setSlow(false);
+      return;
+    }
+    const t = setTimeout(() => setSlow(true), 7000);
+    return () => clearTimeout(t);
+  }, [generating]);
 
   const handleGenerate = async () => {
     if (generating) return;
@@ -108,7 +119,7 @@ export default function OutfitScreen({ navigation }) {
         <Text style={styles.subtitle}>AI picks from your clean clothes, based on today's weather.</Text>
 
         {isOffline && (
-          <OfflineBanner message="AI suggestions need an internet connection. You can still browse your closet." />
+          <OfflineBanner message="You are offline, so outfits are quick picks made on your phone." />
         )}
 
         {/* Weather summary (live) */}
@@ -178,8 +189,12 @@ export default function OutfitScreen({ navigation }) {
         {generating && !result && (
           <View style={styles.emptyCard}>
             <ActivityIndicator color={colors.primary} />
-            <Text style={styles.emptyTitle}>Styling your outfit...</Text>
-            <Text style={styles.emptyText}>Checking the weather and your clean clothes.</Text>
+            <Text style={styles.emptyTitle}>{slow ? 'Almost there...' : 'Styling your outfit...'}</Text>
+            <Text style={styles.emptyText}>
+              {slow
+                ? 'The AI stylist is taking a little longer than usual.'
+                : 'Checking the weather and your clean clothes.'}
+            </Text>
           </View>
         )}
 
@@ -200,10 +215,21 @@ export default function OutfitScreen({ navigation }) {
             <View style={styles.resultHeader}>
               <Text style={styles.resultTitle}>Your {result.occasion.toLowerCase()} outfit</Text>
               <View style={styles.aiTag}>
-                <Ionicons name="sparkles" size={12} color={colors.primary} />
-                <Text style={styles.aiTagText}>AI</Text>
+                <Ionicons name={result.fallback ? 'flash' : 'sparkles'} size={12} color={colors.primary} />
+                <Text style={styles.aiTagText}>{result.fallback ? 'Quick pick' : 'AI'}</Text>
               </View>
             </View>
+
+            {!!result.fallback && (
+              <View style={styles.fallbackNote}>
+                <Text style={styles.fallbackText}>{getFallbackNote(result.fallback).text}</Text>
+                {getFallbackNote(result.fallback).action === 'settings' && (
+                  <TouchableOpacity onPress={() => navigation.navigate('Settings')} hitSlop={8}>
+                    <Text style={styles.fallbackLink}>Open Settings</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            )}
 
             <View style={styles.card}>
               {result.pieces.map(({ item, reason }, i) => {
@@ -287,6 +313,14 @@ const makeStyles = ({ colors, shadow }) => StyleSheet.create({
   label: { fontSize: 15, fontWeight: '800', color: colors.ink, marginBottom: 12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap' },
 
+  fallbackNote: {
+    backgroundColor: colors.primarySoft,
+    borderRadius: radius.md,
+    padding: 12,
+    marginBottom: 12,
+  },
+  fallbackText: { fontSize: 13, color: colors.ink, lineHeight: 19 },
+  fallbackLink: { fontSize: 13, fontWeight: '800', color: colors.primary, marginTop: 6 },
   resultHeader: { flexDirection: 'row', alignItems: 'center', marginTop: 30, marginBottom: 12 },
   resultTitle: { fontSize: 18, fontWeight: '800', color: colors.ink },
   aiTag: {

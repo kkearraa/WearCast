@@ -4,23 +4,20 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import PrimaryButton from '../components/PrimaryButton';
-import { mockItem } from '../data/mockData';
 import { updateItemStatus, deleteItemById, getItemById } from '../utils/storage';
 import { radius, getCategoryMeta } from '../theme';
 import { useStyles } from '../context/ThemeContext';
 
 export default function ItemDetailScreen({ route, navigation }) {
   const { colors, styles, isDark } = useStyles(makeStyles);
-  const initial = route.params?.item || mockItem;
+  const initial = route.params.item; // always passed by the Closet and Saved outfits screens
   const [item, setItem] = useState(initial);
   const [inLaundry, setInLaundry] = useState(initial.status === 'In Laundry');
   const meta = getCategoryMeta(item.category, isDark);
-  const isSample = item.id === 'sample'; // the placeholder item isn't in the database
 
   // Reload from the database whenever we come back (e.g. after saving in the Edit form)
   useFocusEffect(
     useCallback(() => {
-      if (initial.id === 'sample') return;
       (async () => {
         const fresh = await getItemById(initial.id);
         if (fresh) {
@@ -39,7 +36,6 @@ export default function ItemDetailScreen({ route, navigation }) {
   const toggleLaundry = async () => {
     const next = !inLaundry;
     setInLaundry(next);
-    if (isSample) return;
     try {
       await updateItemStatus(item.id, next ? 'In Laundry' : 'Clean');
     } catch (e) {
@@ -57,7 +53,7 @@ export default function ItemDetailScreen({ route, navigation }) {
         style: 'destructive',
         onPress: async () => {
           try {
-            if (!isSample) await deleteItemById(item.id);
+            await deleteItemById(item.id);
             navigation.goBack();
           } catch (e) {
             console.error(e);
@@ -127,7 +123,6 @@ export default function ItemDetailScreen({ route, navigation }) {
             icon="create-outline"
             variant="secondary"
             onPress={handleEdit}
-            disabled={isSample}
             style={{ flex: 1, marginRight: 10 }}
           />
           <PrimaryButton

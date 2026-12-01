@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,9 +9,16 @@ import { getStats } from '../utils/storage';
 import { radius } from '../theme';
 import { useStyles } from '../context/ThemeContext';
 
+// TODO before publishing: fill in your support e-mail and privacy policy link.
+// While a value is empty, its menu row is hidden, so users never tap a dead link.
+// Both stores require a working privacy policy link; the same URL goes in the store listings.
+const APP_VERSION = '1.0.0'; // keep in sync with "version" in app.json
+const SUPPORT_EMAIL = ''; // e.g. 'hello@wearcast.app'
+const PRIVACY_URL = ''; // e.g. 'https://yourname.github.io/wearcast/privacy'
+
 export default function ProfileScreen({ navigation }) {
   const { styles } = useStyles(makeStyles);
-  const { user, logOut } = useAuth();
+  const { user, logOut, deleteAccount } = useAuth();
   const [stats, setStats] = useState({ total: 0, clean: 0, laundry: 0 });
 
   useFocusEffect(
@@ -27,6 +34,46 @@ export default function ProfileScreen({ navigation }) {
     await logOut();
     navigation.reset({ index: 0, routes: [{ name: 'Welcome' }] });
   };
+
+  const openLink = (url) =>
+    Linking.openURL(url).catch(() => Alert.alert('Could not open link', url));
+
+  const handleAbout = () =>
+    Alert.alert(
+      'About WearCast',
+      `Version ${APP_VERSION}\n\nOutfit ideas from your own closet, based on today's weather. Your closet and photos are stored on this device. When you ask for an outfit, item names and the weather are sent to the AI provider you chose.`
+    );
+
+  // Two confirmations, because this cannot be undone.
+  const handleDeleteAccount = () =>
+    Alert.alert(
+      'Delete account?',
+      'Your account, closet, photos and saved outfits will be permanently deleted from this device.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () =>
+            Alert.alert('Are you sure?', 'This cannot be undone.', [
+              { text: 'Cancel', style: 'cancel' },
+              {
+                text: 'Delete forever',
+                style: 'destructive',
+                onPress: async () => {
+                  try {
+                    await deleteAccount();
+                    navigation.reset({ index: 0, routes: [{ name: 'Welcome' }] });
+                  } catch (e) {
+                    console.error('Delete account failed', e);
+                    Alert.alert('Error', 'Could not delete the account. Please try again.');
+                  }
+                },
+              },
+            ]),
+        },
+      ]
+    );
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -66,21 +113,30 @@ export default function ProfileScreen({ navigation }) {
             <View style={styles.menu}>
               <MenuRow icon="person-outline" label="Edit profile" onPress={() => navigation.navigate('EditProfile')} />
               <MenuRow icon="lock-closed-outline" label="Change password" onPress={() => navigation.navigate('ChangePassword')} />
-              <MenuRow icon="heart-outline" label="Saved outfits" onPress={() => navigation.navigate('SavedOutfits')} last />
+              <MenuRow icon="heart-outline" label="Saved outfits" onPress={() => navigation.navigate('SavedOutfits')} />
+              <MenuRow icon="trash-outline" label="Delete account" onPress={handleDeleteAccount} last />
             </View>
           </>
         )}
 
         <Text style={styles.group}>Preferences</Text>
         <View style={styles.menu}>
-          <MenuRow icon="notifications-outline" label="Notifications" />
           <MenuRow icon="settings-outline" label="Settings" onPress={() => navigation.navigate('Settings')} last />
         </View>
 
         <Text style={styles.group}>About</Text>
         <View style={styles.menu}>
-          <MenuRow icon="help-circle-outline" label="Help & support" />
-          <MenuRow icon="information-circle-outline" label="About WearCast" last />
+          {!!SUPPORT_EMAIL && (
+            <MenuRow
+              icon="help-circle-outline"
+              label="Help & support"
+              onPress={() => openLink(`mailto:${SUPPORT_EMAIL}?subject=WearCast%20support`)}
+            />
+          )}
+          {!!PRIVACY_URL && (
+            <MenuRow icon="shield-checkmark-outline" label="Privacy policy" onPress={() => openLink(PRIVACY_URL)} />
+          )}
+          <MenuRow icon="information-circle-outline" label="About WearCast" onPress={handleAbout} last />
         </View>
 
         <PrimaryButton
@@ -90,7 +146,7 @@ export default function ProfileScreen({ navigation }) {
           style={{ marginTop: 24 }}
           onPress={handleLogOut}
         />
-        <Text style={styles.version}>WearCast v1.0.0</Text>
+        <Text style={styles.version}>WearCast v{APP_VERSION}</Text>
       </ScrollView>
     </SafeAreaView>
   );

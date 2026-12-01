@@ -1,0 +1,27 @@
+name = "wearcast-api"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+# Limits per phone (each install sends its own random id). Adjust if needed.
+# Requires Wrangler 4.36.0 or later.
+[[ratelimits]]
+name = "OUTFIT_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 10      # outfit requests
+  period = 60     # per minute
+
+[[ratelimits]]
+name = "WEATHER_LIMITER"
+namespace_id = "1002"
+
+  [ratelimits.simple]
+  limit = 20
+  period = 60
+
+# Secrets are NOT written here. Set them once with:
+#   npx wrangler secret put GEMINI_API_KEY
+#   npx wrangler secret put WEATHER_API_KEY
+#   npx wrangler secret put OPENAI_API_KEY   (optional)
+#   npx wrangler secret put APP_TOKEN        (optional)
